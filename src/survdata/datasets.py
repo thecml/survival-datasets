@@ -10,7 +10,12 @@ import rdata
 import shap
 from sksurv import datasets
 
-resource_package = __name__
+RESOURCE_PACKAGE = "survdata"
+LAST_OBSERVED_YEAR = 2007
+
+
+def _open_resource(name: str):
+    return resources.files(RESOURCE_PACKAGE).joinpath(name).open("rb")
 
 
 def convert_to_structured(time, event, time_format: str = "f8") -> np.typing.NDArray:
@@ -35,23 +40,24 @@ def load_flchain_dataset() -> Tuple[pd.DataFrame, np.typing.NDArray]:
     """
     Load and return assay of serum free light chain for 7874 subjects.
 
+    The cause of death (`chapter`) is left out, as it is only known for subjects who died.
+
     Primary source: https://doi.org/10.1016/j.mayocp.2012.03.009
     """
     X, y = datasets.load_flchain()
-    X = pd.DataFrame(X)
+    X = pd.DataFrame(X).drop(columns="chapter")
     y = convert_to_structured(y["futime"], y["death"])
     return X, y
 
 
 def _load_and_prepare_freclaimset3fire9207() -> Tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
     name = "freclaimset3fire9207"
-    resource = resources.open_binary(resource_package, f"{name}.rda")
-    read_result = rdata.read_rda(
-        resource,
-        constructor_dict=rdata.conversion.DEFAULT_CLASS_MAP | {
-            "Date": lambda raw, _: pd.to_datetime(raw, unit="D"),
-        },
-    )
+    with _open_resource(f"{name}.rda") as resource:
+        read_result = rdata.read_rda(
+            resource,
+            constructor_dict=rdata.conversion.DEFAULT_CLASS_MAP
+            | {"Date": lambda raw, _: pd.to_datetime(raw, unit="D")},
+        )
     df = read_result[name]
 
     epsilon = 1e-3
@@ -73,26 +79,39 @@ def _load_and_prepare_freclaimset3fire9207() -> Tuple[pd.DataFrame, pd.DataFrame
     return df, X, probably_finalized
 
 
+def _settlement_duration(paid, occurrence_year, finalized) -> np.typing.NDArray:
+    """
+    Years from occurrence until the last payment, or until the end of observation.
+
+    Columns of `paid` hold the cumulative amount paid at the end of consecutive years,
+    the last one being LAST_OBSERVED_YEAR. Claims that are not finalized are censored at
+    LAST_OBSERVED_YEAR, because that is when they were last known to be open.
+    """
+    paid_in_year = np.diff(paid, axis=1, prepend=0.0) > 0
+    years_since_payment = paid_in_year[:, ::-1].argmax(axis=1)
+    end_year = np.where(
+        finalized, LAST_OBSERVED_YEAR - years_since_payment, LAST_OBSERVED_YEAR
+    )
+    return end_year - occurrence_year
+
+
 def load_freclaimset3fire9207_duration() -> Tuple[pd.DataFrame, np.typing.NDArray]:
     """
     Load a duration-focused tranformation of the freclaimset3fire9207 data set.
 
-    For modeling how long it takes to process claims.
+    For modeling how long it takes to process claims: the number of years between the
+    occurrence of a claim and its last payment. Claims that are still open are censored at
+    the end of 2007, the last year in the data.
 
     https://web.archive.org/web/20260108180915/https://dutangc.github.io/CASdatasets/reference/freclaimset9207.html
     """
     df, X, probably_finalized = _load_and_prepare_freclaimset3fire9207()
 
-    paid_cols = df.columns.str.startswith("paid_Y")
-    last_payment_year_str = df.loc[:, paid_cols].diff(axis=1).gt(0).idxmax(axis=1)
-    last_payment_year_str[df.loc[:, paid_cols].eq(0).all(axis=1)] = "paid_Y0"
-    last_payment_year_int = last_payment_year_str.str.slice(len("paid_Y"), None).astype("int")
-    last_dataset_year = 2007
-    last_payment_year_absolute = last_dataset_year - last_payment_year_int
-    duration = last_payment_year_absolute - df["OccurDate"].dt.year
-    assert duration.ge(0).all()
-
-    y = convert_to_structured(duration, probably_finalized, time_format="u1")
+    paid = df[[f"paid_Y{years_ago}" for years_ago in range(15, -1, -1)]]
+    duration = _settlement_duration(
+        paid.to_numpy(), df["OccurDate"].dt.year.to_numpy(), probably_finalized
+    )
+    y = convert_to_structured(duration, probably_finalized)
 
     return X, y
 
@@ -136,8 +155,8 @@ def load_lossalaefull_dataset() -> Tuple[pd.DataFrame, np.typing.NDArray]:
     https://web.archive.org/web/20260108182026/https://dutangc.github.io/CASdatasets/reference/lossalae.html
     """
     name = "lossalaefull"
-    resource = resources.open_binary(resource_package, f"{name}.rda")
-    read_result = rdata.read_rda(resource)
+    with _open_resource(f"{name}.rda") as resource:
+        read_result = rdata.read_rda(resource)
     X = read_result[name]
 
     time = X.pop("Loss")
@@ -154,8 +173,8 @@ def load_metabric_dataset() -> Tuple[pd.DataFrame, np.typing.NDArray]:
 
     From the DeepSurv paper: https://arxiv.org/abs/1606.00931
     """
-    resource = resources.open_binary(resource_package, "metabric.feather")
-    data = pd.read_feather(resource)
+    with _open_resource("metabric.feather") as resource:
+        data = pd.read_feather(resource)
 
     outcomes = data.copy()
     outcomes["event"] = data["event"]
@@ -189,15 +208,13 @@ def load_seer_dataset() -> Tuple[pd.DataFrame, np.typing.NDArray]:
 
     Primary source: https://web.archive.org/web/20260108190848/https://www.kaggle.com/code/jnegrini/breast-cancer-dataset
     """
-    resource = resources.open_binary(resource_package, "seer.csv")
-    data = pd.read_csv(resource)
+    with _open_resource("seer.csv") as resource:
+        data = pd.read_csv(resource)
 
     outcomes = data.copy()
-    outcomes["event"] = data["Status"]
+    outcomes["event"] = data["Status"].eq("Dead")
     outcomes["time"] = data["Survival Months"]
     outcomes = outcomes[["event", "time"]]
-    outcomes.loc[outcomes["event"] == "Alive", ["event"]] = 0
-    outcomes.loc[outcomes["event"] == "Dead", ["event"]] = 1
 
     data = data.drop(["Status", "Survival Months"], axis=1)
 
@@ -212,8 +229,8 @@ def load_support_dataset() -> Tuple[pd.DataFrame, np.typing.NDArray]:
 
     From the DeepSurv paper: https://arxiv.org/abs/1606.00931
     """
-    resource = resources.open_binary(resource_package, "support.feather")
-    data = pd.read_feather(resource)
+    with _open_resource("support.feather") as resource:
+        data = pd.read_feather(resource)
 
     outcomes = data.copy()
     outcomes["event"] = data["event"]

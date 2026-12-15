@@ -1,1 +1,1 @@
-global-include *.csv *.feather
+global-include *.csv *.feather *.rda
