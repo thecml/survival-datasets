@@ -19,7 +19,7 @@ fields `event` (false if the sample is right-censored) and `time`, as
 pip install git+https://github.com/vandenheuvel/survival-datasets
 ```
 
-Python 3.11 or later is required.
+Python 3.11 or later is required. The only dependencies are NumPy, pandas and PyArrow.
 
 > [!NOTE]
 > This is a continuation of [thecml/survival-datasets](https://github.com/thecml/survival-datasets).
@@ -90,15 +90,17 @@ uv run mypy
 
 To add a data set:
 
-1. Add it to [`scripts/build_data.py`](scripts/build_data.py), unless another package
-   provides it, and run `uv run scripts/build_data.py`.
+1. Add it to [`scripts/build_data.py`](scripts/build_data.py) and run
+   `uv run scripts/build_data.py`.
 2. Add a loading function with a `@register` decorator to
    [`datasets.py`](src/survdata/datasets.py).
 3. Run `uv run scripts/update_readme.py`.
 4. Mention its license in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-Versions are determined by git tags. Pushing a tag such as `v1.2.3` builds a release and
-publishes it to PyPI.
+Versions are determined by git tags. Pushing a tag such as `v1.2.3` tests the package and
+creates a release on GitHub. It is also published to PyPI if the repository variable
+`PUBLISH_TO_PYPI` is `true`, which requires a
+[trusted publisher](https://docs.pypi.org/trusted-publishers/).
 
 ## License
 

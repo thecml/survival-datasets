@@ -1,6 +1,13 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["h5py>=3.11", "numpy>=2", "pandas>=3", "pyarrow>=18", "rdata>=1.0"]
+# dependencies = [
+#     "h5py>=3.11",
+#     "numpy>=2",
+#     "pandas>=3",
+#     "pyarrow>=18",
+#     "rdata>=1.0",
+#     "scipy>=1.13",
+# ]
 # ///
 """
 Build the parquet files in src/survdata/data from their original sources.
@@ -21,6 +28,7 @@ import h5py
 import numpy as np
 import pandas as pd
 import rdata
+from scipy.io import arff
 
 ROOT = Path(__file__).resolve().parent.parent
 DOWNLOADS = ROOT / "data-raw" / "downloads"
@@ -33,6 +41,10 @@ CASDATASETS = (
 DEEPSURV = (
     f"{GITHUB}/jaredleekatzman/DeepSurv/41eed003e5b892c81e7855e400861fa7a2d9da4f"
     "/experiments/data"
+)
+SCIKIT_SURVIVAL = (
+    f"{GITHUB}/sebp/scikit-survival/0a36ed3e1b6f1e220c4c8fa781b0bea1da994231"
+    "/sksurv/datasets/data"
 )
 SHAP = f"{GITHUB}/shap/shap/f2ce12ae88a83ce8d90ee20082f0ec0e6ba3d603/data"
 
@@ -60,6 +72,24 @@ CHECKSUMS = {
     ),
     f"{DEEPSURV}/support/support_train_test.h5": (
         "e398f49930e4efc4ecd675a72ac547f0d1ae25ccf13f6a1024cded12ea88a83e"
+    ),
+    f"{SCIKIT_SURVIVAL}/actg320.arff": (
+        "f0613690853c36fc7b9b936cfae4c95ba460b64df1989cc1ccc126b729eae455"
+    ),
+    f"{SCIKIT_SURVIVAL}/breast_cancer_GSE7390-metastasis.arff": (
+        "233f4c1c06b2ee299fffcba0f9881f6ed66a3566ccbec30b5004f0d298b52570"
+    ),
+    f"{SCIKIT_SURVIVAL}/flchain.arff": (
+        "bf2600ec437dd19071f73bdad82de681780457d1141ec36ed551b0026e6e5773"
+    ),
+    f"{SCIKIT_SURVIVAL}/GBSG2.arff": (
+        "8c1ba1df4d80216b58695d6bbc9f51284664ab37124e101d56df089851645b04"
+    ),
+    f"{SCIKIT_SURVIVAL}/veteran.arff": (
+        "71dbc9e235f3cc2ed10b3a254e39f985c092346d1c845736ed21b13fbe263456"
+    ),
+    f"{SCIKIT_SURVIVAL}/whas500.arff": (
+        "f64040c91398875137822eca306a927208df6896808cd9764af7065722fa53d6"
     ),
     f"{SHAP}/NHANESI_X.csv": (
         "0fa1e524900008da254c365b501c96768e55b94858fdc4045886d887654a1ba8"
@@ -211,6 +241,32 @@ def build_support() -> pd.DataFrame:
     )
 
 
+def build_scikit_survival(
+    file: str,
+    *,
+    time: str,
+    event: str,
+    event_value: str = "1",
+    drop: tuple[str, ...] = (),
+) -> pd.DataFrame:
+    """Read a file like scikit-survival does, with the columns in alphabetical order."""
+    values, attributes = arff.loadarff(download(f"{SCIKIT_SURVIVAL}/{file}.arff"))
+    columns = {}
+    for name in sorted(attributes.names()):
+        kind, categories = attributes[name]
+        if kind == "nominal":
+            decoded = [value.decode() for value in values[name]]
+            # Missing values are a question mark, which is not among the categories.
+            known = [value if value != "?" else None for value in decoded]
+            columns[name] = pd.Series(pd.Categorical(known, categories=categories))
+        else:
+            columns[name] = pd.Series(values[name])
+
+    data = pd.DataFrame(columns)
+    outcome = {"time": data.pop(time), "event": data.pop(event) == event_value}
+    return data.drop(columns=list(drop)).assign(**outcome)
+
+
 def build_nhanes() -> pd.DataFrame:
     """The sign of the label tells whether the subject died."""
     data, labels = (
@@ -223,15 +279,30 @@ def build_nhanes() -> pd.DataFrame:
 
 
 BUILDERS: dict[str, Callable[[], pd.DataFrame]] = {
+    "aids": lambda: build_scikit_survival(
+        "actg320", time="time", event="censor", drop=("time_d", "censor_d")
+    ),
+    "breast_cancer": lambda: build_scikit_survival(
+        "breast_cancer_GSE7390-metastasis", time="t.tdm", event="e.tdm"
+    ),
     "eusavingulnops": build_eusavingulnops,
+    # The cause of death, chapter, reveals the outcome.
+    "flchain": lambda: build_scikit_survival(
+        "flchain", time="futime", event="death", event_value="dead", drop=("chapter",)
+    ),
     "freclaimset3dam9207": lambda: build_claim_settlements("freclaimset3dam9207"),
     "freclaimset3fire9207": lambda: build_claim_settlements("freclaimset3fire9207"),
     "gbsg": build_gbsg,
+    "gbsg2": lambda: build_scikit_survival("GBSG2", time="time", event="cens"),
     "lossalaefull": build_lossalaefull,
     "metabric": build_metabric,
     "nhanes": build_nhanes,
     "support": build_support,
     "uslapseagent": build_uslapseagent,
+    "veterans": lambda: build_scikit_survival(
+        "veteran", time="Survival_in_days", event="Status", event_value="dead"
+    ),
+    "whas500": lambda: build_scikit_survival("whas500", time="lenfol", event="fstat"),
 }
 
 

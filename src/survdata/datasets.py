@@ -16,7 +16,7 @@ from ._registry import SurvivalData, register
 
 _CASDATASETS = "GPL-2.0-or-later (CASdatasets)"
 _DEEPSURV = "MIT (DeepSurv)"
-_SKSURV = "Provided by scikit-survival"
+_SKSURV = "GPL-3.0-or-later (scikit-survival)"
 
 _LAST_CLAIMS_YEAR = 2007
 
@@ -48,14 +48,6 @@ def _load_bundled(name: str) -> SurvivalData:
     X = _read_parquet(name)
     y = convert_to_structured(X.pop("time"), X.pop("event"))
     return X, y
-
-
-def _load_from_sksurv(loader: str, *, time: str, event: str) -> SurvivalData:
-    # Importing scikit-survival is slow, so only do it when it is needed.
-    from sksurv import datasets as sksurv_datasets
-
-    X, y = getattr(sksurv_datasets, loader)()
-    return X, convert_to_structured(y[time], y[event])
 
 
 def _is_event(cause: pd.Series, event: str, causes: dict[str, str]) -> pd.Series:
@@ -158,7 +150,7 @@ def load_aids_dataset() -> SurvivalData:
 
     https://web.archive.org/web/20170114043458/http://www.umass.edu/statdata/statdata/data/
     """
-    return _load_from_sksurv("load_aids", time="time", event="censor")
+    return _load_bundled("aids")
 
 
 @register(
@@ -182,7 +174,7 @@ def load_breast_cancer_dataset() -> SurvivalData:
 
     Primary source: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE7390
     """
-    return _load_from_sksurv("load_breast_cancer", time="t.tdm", event="e.tdm")
+    return _load_bundled("breast_cancer")
 
 
 @register(
@@ -252,8 +244,7 @@ def load_flchain_dataset() -> SurvivalData:
 
     Primary source: https://doi.org/10.1016/j.mayocp.2012.03.009
     """
-    X, y = _load_from_sksurv("load_flchain", time="futime", event="death")
-    return X.drop(columns="chapter"), y
+    return _load_bundled("flchain")
 
 
 @register(
@@ -387,7 +378,7 @@ def load_gbsg2_dataset() -> SurvivalData:
 
     Primary source: https://doi.org/10.1200/JCO.1994.12.10.2086
     """
-    return _load_from_sksurv("load_gbsg2", time="time", event="cens")
+    return _load_bundled("gbsg2")
 
 
 @register(
@@ -595,9 +586,7 @@ def load_veterans_dataset() -> SurvivalData:
     Primary source: Kalbfleisch, J. D. and Prentice, R. L. (2002) The Statistical Analysis
     of Failure Time Data, https://doi.org/10.1002/9781118032985
     """
-    return _load_from_sksurv(
-        "load_veterans_lung_cancer", time="Survival_in_days", event="Status"
-    )
+    return _load_bundled("veterans")
 
 
 @register(
@@ -634,4 +623,4 @@ def load_whas500_dataset() -> SurvivalData:
 
     https://web.archive.org/web/20170114043458/http://www.umass.edu/statdata/statdata/data/
     """
-    return _load_from_sksurv("load_whas500", time="lenfol", event="fstat")
+    return _load_bundled("whas500")

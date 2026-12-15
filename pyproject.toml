@@ -4,7 +4,7 @@ description = "Ready-to-use data sets for survival analysis."
 dynamic = ["version"]
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT AND GPL-2.0-or-later AND CC-BY-4.0"
+license = "MIT AND GPL-2.0-or-later AND GPL-3.0-or-later AND CC-BY-4.0"
 license-files = ["LICENSE", "LICENSES/*.txt", "THIRD_PARTY_NOTICES.md"]
 authors = [
     { name = "Christian Marius Lillelund" },
@@ -38,7 +38,6 @@ dependencies = [
     "numpy>=1.26",
     "pandas>=2.2",
     "pyarrow>=15",
-    "scikit-survival>=0.23.1",
 ]
 
 [project.urls]
@@ -97,7 +96,7 @@ python_version = "3.11"
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["h5py.*", "pyarrow.*", "rdata.*", "sksurv.*"]
+module = ["h5py.*", "pyarrow.*", "rdata.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

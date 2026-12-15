@@ -21,6 +21,20 @@ not used by this package.
 Please cite: C. Dutang and A. Charpentier (2024), CASdatasets: Insurance datasets, R package
 version 1.2-0.
 
+## scikit-survival: GPL-3.0-or-later
+
+Files: `aids.parquet`, `breast_cancer.parquet`, `flchain.parquet`, `gbsg2.parquet`,
+`veterans.parquet`, `whas500.parquet`
+
+From [scikit-survival](https://github.com/sebp/scikit-survival) by Sebastian Pölsterl and
+contributors. The license is in `LICENSES/GPL-3.0-or-later.txt`.
+
+Changes: columns were removed that reveal the outcome or that describe another outcome.
+
+Please cite: S. Pölsterl (2020), scikit-survival: A Library for Time-to-Event Analysis Built on
+Top of scikit-learn, Journal of Machine Learning Research 21(212),
+<https://jmlr.org/papers/v21/20-729.html>.
+
 ## SEER Breast Cancer Data: CC-BY-4.0
 
 File: `seer.csv`
@@ -55,10 +69,3 @@ those of the MIT license in `LICENSE`. The underlying data is from the first Nat
 and Nutrition Examination Survey of the US National Center for Health Statistics.
 
 Changes: the label was split into a time and an event indicator.
-
-# Data from scikit-survival
-
-The data sets `aids`, `breast_cancer`, `flchain`, `gbsg2`, `veterans` and `whas500` are not
-distributed with this package. They are loaded from
-[scikit-survival](https://github.com/sebp/scikit-survival), which has the GPL-3.0-or-later
-license.

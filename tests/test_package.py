@@ -1,5 +1,3 @@
-import subprocess
-import sys
 from importlib import resources
 from importlib.metadata import metadata, version
 from importlib.util import module_from_spec, spec_from_file_location
@@ -74,11 +72,6 @@ def test_every_loading_function_is_registered() -> None:
     assert functions == registered
 
 
-def test_import_is_lazy() -> None:
-    code = "import sys, survdata; sys.exit('sksurv' in sys.modules)"
-    subprocess.run([sys.executable, "-c", code], check=True)
-
-
 def test_version() -> None:
     assert survdata.__version__ == version("survival-datasets")
 
@@ -87,7 +80,7 @@ def test_distribution_is_complete() -> None:
     files = resources.files("survdata")
     assert files.joinpath("py.typed").is_file()
     expression = metadata("survival-datasets")["License-Expression"]
-    assert expression == "MIT AND GPL-2.0-or-later AND CC-BY-4.0"
+    assert expression == "MIT AND GPL-2.0-or-later AND GPL-3.0-or-later AND CC-BY-4.0"
 
 
 def test_third_party_notices_cover_all_data() -> None:
