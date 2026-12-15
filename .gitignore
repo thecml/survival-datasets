@@ -30,7 +30,6 @@ share/python-wheels/
 *.egg
 MANIFEST
 .vscode
-src/survdata/_version.py
 
 # Results
 /results
@@ -139,3 +138,6 @@ scripts/screenlog.0
 
 # IDE
 .idea/
+
+# Sources of the data, see scripts/build_data.py
+/data-raw/
