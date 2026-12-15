@@ -11,12 +11,28 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
-  publish:
+  github:
     needs: ci
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/survival-datasets/
+    permissions:
+      contents: write # To create the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - run: gh release create "$TAG" dist/* --verify-tag --generate-notes
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+
+  pypi:
+    # Off by default: the name on PyPI belongs to the original project
+    if: vars.PUBLISH_TO_PYPI == 'true'
+    needs: github
+    runs-on: ubuntu-latest
+    environment: pypi
     permissions:
       id-token: write # Trusted publishing, so that no token has to be stored
     steps:
