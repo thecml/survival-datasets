@@ -15,7 +15,7 @@ Build the parquet files in src/survdata/data from their original sources.
 Run with `uv run scripts/build_data.py`. Sources are pinned to a commit and verified
 against a checksum. Downloads are cached in data-raw/downloads.
 
-Only seer.csv is not built here: its source requires a login, so it is kept as obtained.
+Only seer.csv is not built here: it is included as obtained, see THIRD_PARTY_NOTICES.md.
 """
 
 import hashlib

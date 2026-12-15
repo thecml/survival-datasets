@@ -39,13 +39,13 @@ Top of scikit-learn, Journal of Machine Learning Research 21(212),
 
 File: `seer.csv`
 
-Jing Teng (2019), SEER Breast Cancer Data, IEEE Dataport,
-<https://doi.org/10.21227/a9qy-ph35>. Based on the November 2017 update of the SEER Program of
-the National Cancer Institute. The license is in `LICENSES/CC-BY-4.0.txt`.
+From [Breast Cancer](https://www.kaggle.com/datasets/reihanenamdari/breast-cancer) by Reihaneh
+Namdari on Kaggle. The license is in `LICENSES/CC-BY-4.0.txt`.
 
-The file was obtained from
-[a copy on Kaggle](https://web.archive.org/web/20260108190848/https://www.kaggle.com/code/jnegrini/breast-cancer-dataset).
-It was attributed to the source above because its contents match the description there.
+That data set has the same description as Jing Teng (2019), SEER Breast Cancer Data, IEEE
+Dataport, <https://doi.org/10.21227/a9qy-ph35>, which has the same license and is the likely
+origin. Both are based on the November 2017 update of the SEER Program of the National Cancer
+Institute.
 
 ## DeepSurv: MIT
 
