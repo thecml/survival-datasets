@@ -43,20 +43,18 @@ jobs:
           if-no-files-found: error
 
   test:
-    name: test (${{ matrix.python }}, ${{ matrix.pandas }}, ${{ matrix.resolution }}, ${{ matrix.os }})
+    name: test (${{ matrix.python }}, ${{ matrix.resolution }}, ${{ matrix.os }})
     needs: build
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        python: ["3.11", "3.12", "3.13", "3.14"]
-        pandas: ["pandas<3", "pandas>=3"]
-        resolution: [highest]
         include:
-          - { os: ubuntu-latest, python: "3.11", pandas: pandas, resolution: lowest-direct }
-          - { os: macos-latest, python: "3.14", pandas: pandas, resolution: highest }
-          - { os: windows-latest, python: "3.14", pandas: pandas, resolution: highest }
+          # The oldest supported versions of Python and the dependencies, and the newest
+          - { python: "3.11", resolution: lowest-direct, os: ubuntu-latest }
+          - { python: "3.15", resolution: highest, os: ubuntu-latest }
+          - { python: "3.15", resolution: highest, os: macos-latest }
+          - { python: "3.15", resolution: highest, os: windows-latest }
     defaults:
       run:
         shell: bash
@@ -76,5 +74,5 @@ jobs:
       # Including pyproject.toml makes lowest-direct apply to the dependencies in there.
       - run: >-
           uv pip install --resolution "${{ matrix.resolution }}"
-          -r pyproject.toml dist/*.whl "${{ matrix.pandas }}" "pytest>=8" "pytest-cov>=6"
+          -r pyproject.toml dist/*.whl "pytest>=8" "pytest-cov>=6"
       - run: pytest --cov

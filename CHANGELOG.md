@@ -23,6 +23,7 @@
 - `dataset_info` describes a data set: its outcome, size, source, license, features and
   things to be aware of.
 - `load_dataset` passes options on to the loading function.
+- Support for Python 3.15.
 - `survdata.__version__`, and type annotations that are visible to type checkers.
 
 ### Changed
