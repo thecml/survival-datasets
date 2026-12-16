@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.parquet binary
+
+# Lets builds from GitHub's source archives determine the version
+.git_archival.txt export-subst

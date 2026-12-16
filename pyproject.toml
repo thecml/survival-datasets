@@ -1,97 +1,117 @@
 [project]
 name = "survival-datasets"
-description = "Data loader for common datasets in Survival Analysis."
+description = "Ready-to-use data sets for survival analysis."
 dynamic = ["version"]
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
-license-files = [ "LICENSE" ]
+license = "MIT AND GPL-2.0-or-later AND GPL-3.0-or-later AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSES/*.txt", "THIRD_PARTY_NOTICES.md"]
 authors = [
-    { name = "Christian Marius Lillelund" }
+    { name = "Christian Marius Lillelund" },
+    { name = "Bram van den Heuvel" },
+]
+maintainers = [
+    { name = "Bram van den Heuvel" },
 ]
 keywords = [
     "survival analysis",
     "time-to-event",
     "datasets",
+    "insurance",
     "machine learning",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Information Analysis",
+    "Typing :: Typed",
 ]
 dependencies = [
-    "scikit-survival>=0.17.2",
-    "pandas>=1.4.3",
-    "numpy>=1.22.4",
-    "shap>=0.47.2",
-    "pyarrow>=11.0",
-    "rdata>=1.0.0",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=15",
 ]
 
 [project.urls]
-Homepage = "https://github.com/thecml/survival-datasets"
-Repository = "https://github.com/thecml/survival-datasets"
-Issues = "https://github.com/thecml/survival-datasets/issues"
+Homepage = "https://github.com/vandenheuvel/survival-datasets"
+Changelog = "https://github.com/vandenheuvel/survival-datasets/blob/main/CHANGELOG.md"
+Issues = "https://github.com/vandenheuvel/survival-datasets/issues"
 
 [dependency-groups]
 dev = [
-    {include-group = "lint"},
-    {include-group = "test"},
-]
-test = [
-    "pytest>=9.0.1",
-    "pytest-cov>=7.0.0",
-    "setuptools>=80.9.0",
+    { include-group = "lint" },
+    { include-group = "test" },
 ]
 lint = [
+    "mypy>=1.18",
+    "pandas-stubs>=2.2",
     "ruff>=0.14.5",
-    "black>=25.11.0",
 ]
-docs = [
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.7.0",
+test = [
+    "pytest>=8",
+    "pytest-cov>=6",
 ]
 
 [build-system]
-requires = [
-    "setuptools>=80.9.0",
-    "setuptools-scm>=8",
-]
+requires = ["setuptools>=80.9.0", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-package-dir = { "" = "src" }
-include-package-data = true
+# Only ship what is listed below, independent of which files are tracked by git.
+include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["survdata*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+survdata = ["data/*.csv", "data/*.parquet", "py.typed"]
 
 [tool.setuptools_scm]
 version_scheme = "post-release"
 local_scheme = "no-local-version"
-write_to = "src/survdata/_version.py"
 
 [tool.pytest.ini_options]
-addopts = "-ra -q --cov=survdata --cov-report=term-missing"
+addopts = ["-ra", "--strict-config", "--strict-markers"]
+filterwarnings = ["error::ResourceWarning"]
 testpaths = ["tests"]
 
-[tool.black]
-line-length = 88
-target-version = ["py311", "py312", "py313"]
+[tool.coverage.run]
+source = ["survdata"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.mypy]
+files = ["src", "scripts", "tests"]
+python_version = "3.11"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["h5py.*", "pyarrow.*", "rdata.*", "scipy.*"]
+ignore_missing_imports = true
 
 [tool.ruff]
-line-length = 88
+line-length = 90
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
-ignore = []
+select = ["B", "C4", "D2", "D3", "D4", "E", "F", "I", "PTH", "RUF", "SIM", "UP", "W"]
+ignore = [
+    "D203", # Contradicts D211
+    "D205", # Summaries may span several lines
+    "D212", # Contradicts D213
+    "D401", # Imperative mood does not fit properties
+    "D415", # Summaries do not have to end with punctuation
+    "D400",
+    "D413",
+]
