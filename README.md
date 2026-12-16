@@ -1,4 +1,4 @@
-# survival-datasets
+# survdata
 
 Ready-to-use data sets for survival analysis in Python, from medicine and insurance. Each
 one is a single function call away, in the same format, and works offline.
@@ -16,7 +16,7 @@ fields `event` (false if the sample is right-censored) and `time`, as
 ## Installation
 
 ```
-pip install git+https://github.com/vandenheuvel/survival-datasets
+pip install survdata
 ```
 
 Python 3.11 or later is required. The only dependencies are NumPy, pandas and PyArrow.
@@ -24,8 +24,8 @@ Python 3.11 or later is required. The only dependencies are NumPy, pandas and Py
 > [!NOTE]
 > This is a continuation of [thecml/survival-datasets](https://github.com/thecml/survival-datasets).
 > The package called `survival-datasets` on PyPI is the original from 2023, which does not
-> include most of what is described here. Both are imported as `survdata`, so do not install
-> them together.
+> include most of what is described here. It is also imported as `survdata`, so uninstall it
+> before you install this package.
 
 ## Data sets
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 ### Fixed
 
@@ -28,6 +28,8 @@
 
 ### Changed
 
+- The package is called `survdata` instead of `survival-datasets`, so that it is installed
+  and imported by the same name. Uninstall `survival-datasets` before installing it.
 - The features of `metabric` and `support` have names instead of `x0`, `x1`, etc. Their
   order is the same.
 - In `seer`, text columns are categorical, and names and values are no longer padded with
@@ -44,4 +46,4 @@
 
 ## 0.2.3 and earlier
 
-See the [commit history](https://github.com/vandenheuvel/survival-datasets/commits/v0.2.3).
+See the [commit history](https://github.com/vandenheuvel/survdata/commits/v0.2.3).

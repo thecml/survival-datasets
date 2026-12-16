@@ -28,7 +28,7 @@ jobs:
           TAG: ${{ github.ref_name }}
 
   pypi:
-    # Off by default: the name on PyPI belongs to the original project
+    # Off until a trusted publisher has been set up on PyPI
     if: vars.PUBLISH_TO_PYPI == 'true'
     needs: github
     runs-on: ubuntu-latest

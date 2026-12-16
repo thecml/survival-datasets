@@ -3,7 +3,7 @@
 The code in this package has the MIT license, see `LICENSE`. It is distributed together with
 the data sets below, which have their own licenses. All of them were converted to another
 file format, except for `seer.csv`. Any other changes are listed. The conversion is done by
-[`scripts/build_data.py`](https://github.com/vandenheuvel/survival-datasets/blob/main/scripts/build_data.py),
+[`scripts/build_data.py`](https://github.com/vandenheuvel/survdata/blob/main/scripts/build_data.py),
 which also has the exact location of each source.
 
 ## CASdatasets: GPL-2.0-or-later

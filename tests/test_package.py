@@ -73,13 +73,13 @@ def test_every_loading_function_is_registered() -> None:
 
 
 def test_version() -> None:
-    assert survdata.__version__ == version("survival-datasets")
+    assert survdata.__version__ == version("survdata")
 
 
 def test_distribution_is_complete() -> None:
     files = resources.files("survdata")
     assert files.joinpath("py.typed").is_file()
-    expression = metadata("survival-datasets")["License-Expression"]
+    expression = metadata("survdata")["License-Expression"]
     assert expression == "MIT AND GPL-2.0-or-later AND GPL-3.0-or-later AND CC-BY-4.0"
 
 

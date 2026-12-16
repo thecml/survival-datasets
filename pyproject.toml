@@ -1,5 +1,5 @@
 [project]
-name = "survival-datasets"
+name = "survdata"
 description = "Ready-to-use data sets for survival analysis."
 dynamic = ["version"]
 readme = "README.md"
@@ -42,9 +42,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/vandenheuvel/survival-datasets"
-Changelog = "https://github.com/vandenheuvel/survival-datasets/blob/main/CHANGELOG.md"
-Issues = "https://github.com/vandenheuvel/survival-datasets/issues"
+Homepage = "https://github.com/vandenheuvel/survdata"
+Changelog = "https://github.com/vandenheuvel/survdata/blob/main/CHANGELOG.md"
+Issues = "https://github.com/vandenheuvel/survdata/issues"
 
 [dependency-groups]
 dev = [

@@ -5,7 +5,7 @@ from importlib.metadata import version
 from . import datasets
 from ._registry import REGISTRY, DatasetInfo, SurvivalData, get
 
-__version__ = version("survival-datasets")
+__version__ = version("survdata")
 
 __all__ = [
     "AVAILABLE_DATASETS",
